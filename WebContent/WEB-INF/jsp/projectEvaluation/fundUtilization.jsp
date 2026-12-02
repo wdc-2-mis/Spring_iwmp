@@ -237,7 +237,7 @@ function calSum(){
 				<b><c:out value="c"/></b>
 			</td>
 			<td>
-				<b><c:out value="Amount of Total funds (central + state share) Utilized (Rs. Crores)"/></b>
+				<b><c:out value="Amount of Total funds (central + state share) Received (Rs. Crores)"/></b>
 			</td>
 			<td>
 				<input type="number" id="totalFund" name="totalFund" value="${totalFund}" readonly />
