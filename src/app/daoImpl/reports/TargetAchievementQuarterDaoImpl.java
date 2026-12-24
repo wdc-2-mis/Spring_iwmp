@@ -149,6 +149,16 @@ public class TargetAchievementQuarterDaoImpl implements TargetAchievementQuarter
 	@Value("${allQuarterProjectWiseAboveYearData}") 
 	String allQuarterProjectWiseAboveYearData;
 	
+	@Value("${getPhysicalOutcomeState}") 
+	String getPhysicalOutcomeState;
+	
+	@Value("${getPhysicalOutcomeDist}") 
+	String getPhysicalOutcomeDist;
+	
+	@Value("${getPhysicalOutcomeProj}") 
+	String getPhysicalOutcomeProj;
+	
+	
 	@Override
 	public List<IwmpMFinYear> getFinancialYearonward21() {
 		
@@ -962,6 +972,40 @@ return result;
 		}
 		return result;
 
+	}
+
+	@Override
+	public List<PrayasAchievementBean> getPhysicalOutcome(String level, Integer finCode, Integer month) {
+
+		List<PrayasAchievementBean> result=new ArrayList<PrayasAchievementBean>();
+		Session session = sessionFactory.openSession();
+		try {
+				String hql=null;
+				SQLQuery query = null;
+				@SuppressWarnings("unused")
+				Transaction tx = session.beginTransaction(); 
+				if(level.equals("state"))
+					hql=getPhysicalOutcomeState;
+				if(level.equals("district"))
+				    hql=getPhysicalOutcomeDist;
+				if(level.equals("project"))
+				    hql=getPhysicalOutcomeProj;
+				query = session.createSQLQuery(hql);
+				query.setInteger("finCode", finCode);
+				query.setInteger("month", month);
+		        query.setResultTransformer(Transformers.aliasToBean(PrayasAchievementBean.class));
+		        result = query.list();
+		} 
+		catch (HibernateException e) 
+		{
+			System.err.print("Hibernate error");
+			e.printStackTrace();
+		} 
+		finally {
+			session.getTransaction().commit();
+			
+		}
+		return result;
 	}
 	
 	
