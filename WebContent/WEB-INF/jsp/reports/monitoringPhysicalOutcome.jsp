@@ -16,15 +16,18 @@
 <script type="text/javascript">
 function showReport(e) 
 {
-	 var today = new Date();
+	var today = new Date();
 	var dd = String(today.getDate()).padStart(2, '0');
 	var mm = String(today.getMonth() + 1).padStart(2, '0'); //January is 0!
 	var yyyy = today.getFullYear();
 	today = yyyy + '-' + mm + '-' + dd; 
 	
+	var stName = document.getElementById("states").options[document.getElementById("states").selectedIndex].text;
 	var finName = document.getElementById("year").options[document.getElementById("year").selectedIndex].text;
 	var month = document.getElementById("monthdtl").options[document.getElementById("monthdtl").selectedIndex].text;
 	const selected = document.querySelector('input[name="option"]:checked');
+	
+	document.getElementById("stName").value=stName;
 	document.getElementById("finName").value=finName;
     document.getElementById("month").value=month;
     
@@ -116,6 +119,7 @@ function exportExcel(level, year, monthdtl){
 			</table> 
 			</div>
 		
+		<input type="hidden" name="stName" id="stName" value="" />
      <input type="hidden" name="finName" id="finName" value="" />
 	 <input type="hidden" name="month" id="month" value="" />
 	 <input type="hidden" name="monthname" id="monthname" value="" />
@@ -123,6 +127,17 @@ function exportExcel(level, year, monthdtl){
 			
 <table style="width:100%; align-content: center;" >
         <tr align="center" >
+        
+        <td><b>State <span style="color: red;">*</span></b></td>
+           <td>
+              <select class="form-control project" id="states" name="states" required>
+    			<option value="0">--All States--</option>
+     			<c:forEach items="${stateList}" var="state">
+							<option value="<c:out value="${state.key}"/>" <c:out value="${state.key== stcode ?'selected':'' }"/>>
+							<c:out 	value="${state.value}" /></option>
+				</c:forEach>
+    		</select>
+          </td>
         
         <td><b>Level <span style="color: red;">*</span></b></td>
         <td><b>
@@ -197,18 +212,18 @@ function exportExcel(level, year, monthdtl){
 	<div class="col-1" ></div>
 	<div class="col-10"  id="exportHtmlToPdf">
  <c:if test="${dataList != null}">
-<button name="exportExcel" id="exportExcel" onclick="exportExcel('${level}','${year}','${monthdtl}')" class="btn btn-info">Excel</button>
+<%-- <button name="exportExcel" id="exportExcel" onclick="exportExcel('${level}','${year}','${monthdtl}')" class="btn btn-info">Excel</button> 
 <button name="exportPDF" id="exportPDF" onclick="downloadPDF('${level}','${year}','${monthdtl}')" class="btn btn-info">PDF</button>
-<p align="right"> Report as on: <%=app.util.Util.dateToString(null,"dd/MM/yyyy hh:mm aaa")%> </p>
+<p align="right"> Report as on: <%=app.util.Util.dateToString(null,"dd/MM/yyyy hh:mm aaa")%> </p> --%>
 </c:if>
-
+<br/>
 
 
 
 <table id="tblReport" cellspacing="0" class="table" style="width:100%;">
   <thead>
 	  <tr>
-		<th colspan="26" style="text-align:left: ; ">Level : &nbsp; <c:out value='${levels}' /> &nbsp;&nbsp;&nbsp; Financial Year : &nbsp; <c:out value='${finName}' /> &nbsp;&nbsp;&nbsp; 
+		<th colspan="26" style="text-align:left: ; ">State : &nbsp; <c:out value='${stName}' /> &nbsp;&nbsp;&nbsp; Level : &nbsp; <c:out value='${levels}' /> &nbsp;&nbsp;&nbsp; Financial Year : &nbsp; <c:out value='${finName}' /> &nbsp;&nbsp;&nbsp; 
 		Month : &nbsp; <c:out value='${monthname}' /></th>
 	</tr> 
     <tr>

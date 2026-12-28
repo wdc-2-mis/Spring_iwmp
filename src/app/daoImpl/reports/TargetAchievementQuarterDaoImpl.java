@@ -975,7 +975,7 @@ return result;
 	}
 
 	@Override
-	public List<PrayasAchievementBean> getPhysicalOutcome(String level, Integer finCode, Integer month) {
+	public List<PrayasAchievementBean> getPhysicalOutcome(Integer stcode, String level, Integer finCode, Integer month) {
 
 		List<PrayasAchievementBean> result=new ArrayList<PrayasAchievementBean>();
 		Session session = sessionFactory.openSession();
@@ -991,6 +991,7 @@ return result;
 				if(level.equals("project"))
 				    hql=getPhysicalOutcomeProj;
 				query = session.createSQLQuery(hql);
+				query.setInteger("stcode", stcode);
 				query.setInteger("finCode", finCode);
 				query.setInteger("month", month);
 		        query.setResultTransformer(Transformers.aliasToBean(PrayasAchievementBean.class));

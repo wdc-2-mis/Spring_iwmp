@@ -30,6 +30,7 @@ import com.itextpdf.text.pdf.PdfWriter;
 import app.bean.PrayasAchievementBean;
 import app.common.CommonFunctions;
 import app.model.IwmpMMonth;
+import app.service.StateMasterService;
 import app.service.master.OutcomeMasterServices;
 import app.service.reports.TargetAchievementQuarterService;
 
@@ -43,22 +44,30 @@ public class MonitoringPhysicalOutcomeController {
 	@Autowired(required = true)
 	OutcomeMasterServices outcomeserv;
 	
+	@Autowired
+	StateMasterService stateMasterService;
 	
 	@RequestMapping(value="/getPhysicalOutcome", method = RequestMethod.GET)
 	public ModelAndView getPhysicalOutcome(HttpServletRequest request, HttpServletResponse response)
 	{
+		String stcode= request.getParameter("states");
 		String year= request.getParameter("year");
 		String monthdtl = request.getParameter("monthdtl");
 		String level =request.getParameter("option");
 		List<IwmpMMonth> month = null;
 		ModelAndView mav = new ModelAndView();
 		mav = new ModelAndView("reports/monitoringPhysicalOutcome");
+		
+		mav.addObject("stateList",stateMasterService.getAllState());
 		mav.addObject("financialYear", ser.getYearonward22());
-		mav.addObject("year", year);
+		
+		
 		if(year!=null && !year.equals("") && !year.equals("0")) {
-		month = outcomeserv.getAllMonths();
-		mav.addObject("months", month);
+			month = outcomeserv.getAllMonths();
+			mav.addObject("months", month);
 		}
+		mav.addObject("stcode", stcode);
+		mav.addObject("year", year);
 		mav.addObject("monthdtl", monthdtl);
 		mav.addObject("level", level);
 		return mav;
@@ -69,14 +78,16 @@ public class MonitoringPhysicalOutcomeController {
 	{
 	
 		ModelAndView mav = new ModelAndView();
+		
+		Integer stcode= Integer.parseInt(request.getParameter("states"));
 		String level =request.getParameter("option");
 		Integer finCode = Integer.parseInt(request.getParameter("year"));
 		Integer month = Integer.parseInt(request.getParameter("monthdtl"));
 		
+		String stName= request.getParameter("stName");
 		String finName= request.getParameter("finName");
 		String monthname=request.getParameter("month");
 		
-		Integer stcode = 0;
 		String data[] = null;
 		int i=1;
 		String levels =null;
@@ -91,7 +102,7 @@ public class MonitoringPhysicalOutcomeController {
 	//			BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,BigDecimal.ZERO, BigDecimal.ZERO,BigDecimal.ZERO,
 	//			BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,BigDecimal.ZERO, BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO};
 		
-		list=ser.getPhysicalOutcome(level, finCode, month);
+		list=ser.getPhysicalOutcome(stcode, level, finCode, month);
 		
 		dataArrNetTotalStr = new String[] { "", "", "", "", "", "", ""};
 		if(list != null) 
@@ -261,22 +272,27 @@ public class MonitoringPhysicalOutcomeController {
 		if(level.equals("project"))
 			levels="Project";
 		
-		mav.addObject("levels", levels);
+		
 		mav.addObject("dataList", dataList);
 		mav.addObject("dataListsize", dataList.size());
+		mav.addObject("stateList",stateMasterService.getAllState());
 		mav.addObject("months", outcomeserv.getAllMonths());
 		mav.addObject("financialYear", ser.getYearonward22());
+		
+		mav.addObject("stcode", stcode);
 		mav.addObject("monthdtl", month);
 		mav.addObject("year", finCode);
 		mav.addObject("level", level);
+		mav.addObject("stName", stName);
 		mav.addObject("finName", finName);
 		mav.addObject("monthname", monthname);
+		mav.addObject("levels", levels);
 		
 		return mav;
 	}
 	
-	@RequestMapping(value = "/downloadAchievementofDishaPDF", method = RequestMethod.POST)
-	public ModelAndView downloadAchievementofDishaPDF(HttpServletRequest request, HttpServletResponse response) 
+	@RequestMapping(value = "/downloadPhysicalOutcomePDF", method = RequestMethod.POST)
+	public ModelAndView downloadPhysicalOutcomePDF(HttpServletRequest request, HttpServletResponse response) 
 	{
 		//WDC-PMKSY-0001113
 		String finName= request.getParameter("finName");
@@ -330,7 +346,7 @@ public class MonitoringPhysicalOutcomeController {
 			document.add(paragraph3);
 			if(level1.equals("state")) {
 				table = new PdfPTable(24);
-				table.setWidths(new int[] { 2, 8, 5, 5, 5, 5, 5, 5, 5 , 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5});
+				table.setWidths(new int[] { 2, 8, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5});
 			}
 			if(level1.equals("district")) {
 				table = new PdfPTable(25);
@@ -355,8 +371,8 @@ public class MonitoringPhysicalOutcomeController {
 				BigDecimal areaof_getProtective_irrigation_achie= BigDecimal.valueOf(0);
 				BigDecimal areaof_getMandays_generated_achie= BigDecimal.valueOf(0);    */
 				
+				list=ser.getPhysicalOutcome(stcode, level1, finCode, month);
 				
-				list=ser.finddistmonthachdata(stcode, finCode, month);
 				if(level1.equals("state"))
 					CommonFunctions.insertCellHeader(table, "Level : State, "+ "Year : "+finName+" , Month : "+monthname, Element.ALIGN_LEFT, 24, 1, bf8Bold);
 				if(level1.equals("district"))
@@ -366,26 +382,44 @@ public class MonitoringPhysicalOutcomeController {
 					
 					
 				//CommonFunctions.insertCellHeader(table, "", Element.ALIGN_RIGHT, 8, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "S.No.", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "State Name ", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "Area of degraded land covered and Rainfed area developed (in ha.) ", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "Area covered with Soil and Moisture conservation activities (in ha.)", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "Area brought under Plantation Horticulture and Afforestation (in ha.)", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "Water Harvesting Structures newly created and rejuvenated (in no.)", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "Farmers benefitted (in no.)", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "Additional Area brought under Protective irrigation (in ha.)", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "Employment Generated (in mandays)", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-
+				CommonFunctions.insertCellHeader(table, "S.No.", Element.ALIGN_CENTER, 1, 2, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "State Name ", Element.ALIGN_CENTER, 1, 2, bf8Bold);
+				if(level1.equals("district"))
+				CommonFunctions.insertCellHeader(table, "District Name ", Element.ALIGN_CENTER, 1, 2, bf8Bold);
+				if(level1.equals("project")) {
+				CommonFunctions.insertCellHeader(table, "District Name ", Element.ALIGN_CENTER, 1, 2, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Project Name ", Element.ALIGN_CENTER, 1, 2, bf8Bold);
+				}
+				CommonFunctions.insertCellHeader(table, "Area of degraded land covered and Rainfed area developed (in ha.) ", Element.ALIGN_CENTER, 3, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Area covered with Soil and Moisture conservation activities (in ha.)", Element.ALIGN_CENTER, 3, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Area brought under Plantation Horticulture and Afforestation (in ha.)", Element.ALIGN_CENTER, 3, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Water Harvesting Structures newly created and rejuvenated (in no.)", Element.ALIGN_CENTER, 3, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Farmers benefitted (in no.)", Element.ALIGN_CENTER, 3, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Additional Area brought under Protective irrigation (in ha.)", Element.ALIGN_CENTER, 3, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Employment Generated (in mandays)", Element.ALIGN_CENTER, 3, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Average Total", Element.ALIGN_CENTER, 1, 2, bf8Bold);
 				
-				CommonFunctions.insertCellHeader(table, "1", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "2", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "3", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "4", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "5", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "6", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "7", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "8", Element.ALIGN_CENTER, 1, 1, bf8Bold);
-				CommonFunctions.insertCellHeader(table, "9", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Target", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement %", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Target", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement %", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Target", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement %", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Target", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement %", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Target", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement %", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Target", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement %", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Target", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement", Element.ALIGN_CENTER, 1, 1, bf8Bold);
+				CommonFunctions.insertCellHeader(table, "Achievement %", Element.ALIGN_CENTER, 1, 1, bf8Bold);
 				
 				
 				int k=1;
@@ -394,14 +428,41 @@ public class MonitoringPhysicalOutcomeController {
 					{
 						CommonFunctions.insertCell(table, String.valueOf(k), Element.ALIGN_LEFT, 1, 1, bf8);
 						CommonFunctions.insertCell(table, list.get(i).getSt_name(), Element.ALIGN_LEFT, 1, 1, bf8);
-						CommonFunctions.insertCell(table, list.get(i).getDegraded_rainfed()==null?"0.00": String.format(Locale.US, "%.4f",list.get(i).getDegraded_rainfed()), Element.ALIGN_RIGHT, 1, 1, bf8);
-						CommonFunctions.insertCell(table, list.get(i).getArea_soilmoisture_activities_achie()==null?"0.00":  String.format(Locale.US, "%.4f",list.get(i).getArea_soilmoisture_activities_achie()), Element.ALIGN_RIGHT, 1, 1, bf8);
-						CommonFunctions.insertCell(table, list.get(i).getArea_afforestation_horticulture_achie()==null?"0.00": String.format(Locale.US, "%.4f",list.get(i).getArea_afforestation_horticulture_achie()), Element.ALIGN_RIGHT, 1, 1, bf8);
-						CommonFunctions.insertCell(table, list.get(i).getWater_created_renovated_achie()==null?"0":list.get(i).getWater_created_renovated_achie().toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
-						CommonFunctions.insertCell(table, list.get(i).getFarmer_benefitted_achie()==null?"0":list.get(i).getFarmer_benefitted_achie() .toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
+						if(level1.equals("district"))
+							CommonFunctions.insertCell(table, list.get(i).getDist_name(), Element.ALIGN_LEFT, 1, 1, bf8);
+						if(level1.equals("project")) {
+							CommonFunctions.insertCell(table, list.get(i).getDist_name(), Element.ALIGN_LEFT, 1, 1, bf8);
+							CommonFunctions.insertCell(table, list.get(i).getProj_name(), Element.ALIGN_LEFT, 1, 1, bf8);
+						}
+						CommonFunctions.insertCell(table, list.get(i).getDegraded_rainfed_target()==null?"0.00": String.format(Locale.US, "%.4f",list.get(i).getDegraded_rainfed_target()), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getDegraded_rainfed_achie()==null?"0.00":  String.format(Locale.US, "%.4f",list.get(i).getDegraded_rainfed_achie()), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getDegradedper()==null?"0.00":  String.format(Locale.US, "%.4f",list.get(i).getDegradedper()), Element.ALIGN_RIGHT, 1, 1, bf8);
 						
+						CommonFunctions.insertCell(table, list.get(i).getSoilmoisture_target()==null?"0.00": String.format(Locale.US, "%.4f",list.get(i).getSoilmoisture_target()), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getSoilmoisture_achie()==null?"0.00":  String.format(Locale.US, "%.4f",list.get(i).getSoilmoisture_achie()), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getSoilmoisture_per()==null?"0.00":  String.format(Locale.US, "%.4f",list.get(i).getSoilmoisture_per()), Element.ALIGN_RIGHT, 1, 1, bf8);
+						
+						CommonFunctions.insertCell(table, list.get(i).getAfforestation_horticulture_target()==null?"0.00": String.format(Locale.US, "%.4f",list.get(i).getAfforestation_horticulture_target()), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getAfforestation_horticulture_achie()==null?"0.00":  String.format(Locale.US, "%.4f",list.get(i).getAfforestation_horticulture_achie()), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getAfforestation_horticulture_per()==null?"0.00":  String.format(Locale.US, "%.4f",list.get(i).getAfforestation_horticulture_per()), Element.ALIGN_RIGHT, 1, 1, bf8);
+						
+						CommonFunctions.insertCell(table, list.get(i).getWater_harvest_target()==null?"0":list.get(i).getWater_harvest_target().toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getWater_harvest_achie()==null?"0":list.get(i).getWater_harvest_achie().toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getWater_harvest_per()==null?"0":list.get(i).getWater_harvest_per().toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
+						
+						CommonFunctions.insertCell(table, list.get(i).getFarmer_benefitte_target()==null?"0":list.get(i).getFarmer_benefitte_target().toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getFarmer_benefitte_achie()==null?"0":list.get(i).getFarmer_benefitte_achie().toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getFarmer_benefitte_per()==null?"0":list.get(i).getFarmer_benefitte_per().toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
+						
+						CommonFunctions.insertCell(table, list.get(i).getProtective_irrigation_target()==null?"0.00": String.format(Locale.US, "%.4f",list.get(i).getProtective_irrigation_target()), Element.ALIGN_RIGHT, 1, 1, bf8);
 						CommonFunctions.insertCell(table, list.get(i).getProtective_irrigation_achie()==null?"0.00":  String.format(Locale.US, "%.4f",list.get(i).getProtective_irrigation_achie()), Element.ALIGN_RIGHT, 1, 1, bf8);
-						CommonFunctions.insertCell(table, list.get(i).getMan_days_gen()==null?"0":list.get(i).getMan_days_gen().toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getProtective_irrigation_per()==null?"0.00":  String.format(Locale.US, "%.4f",list.get(i).getProtective_irrigation_per()), Element.ALIGN_RIGHT, 1, 1, bf8);
+						
+						CommonFunctions.insertCell(table, list.get(i).getMandays_generated_target()==null?"0":list.get(i).getMandays_generated_target().toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getMandays_generated_achie()==null?"0":list.get(i).getMandays_generated_achie().toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
+						CommonFunctions.insertCell(table, list.get(i).getMandays_generated_per()==null?"0":list.get(i).getMandays_generated_per().toString(), Element.ALIGN_RIGHT, 1, 1, bf8);
+						
+						CommonFunctions.insertCell(table, list.get(i).getTotal_per()==null?"0.00":  String.format(Locale.US, "%.4f",list.get(i).getTotal_per()), Element.ALIGN_RIGHT, 1, 1, bf8);
 						
 						k=k+1;
 						
@@ -429,7 +490,7 @@ public class MonitoringPhysicalOutcomeController {
 					CommonFunctions.insertCell3(table, String.valueOf(areaof_getMandays_generated_achie), Element.ALIGN_RIGHT, 1, 1, bf10Bold);
 					*/
 					
-					if(list.size()==0) 
+					//if(list.size()==0) 
 					//CommonFunctions.insertCell(table, " Data not found", Element.ALIGN_CENTER, 11, 1, bf8);
 				
 				

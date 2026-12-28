@@ -28,5 +28,5 @@ public interface TargetAchievementQuarterService {
 	Integer getnoofDistrictProj(Integer dcode);
 	public List<QuarterlyTargetBean> fetchquartargetrpt(Integer userState, Integer year);
 	
-	public List<PrayasAchievementBean> getPhysicalOutcome(String level, Integer finCode, Integer month);
+	public List<PrayasAchievementBean> getPhysicalOutcome(Integer stcode, String level, Integer finCode, Integer month);
 }
