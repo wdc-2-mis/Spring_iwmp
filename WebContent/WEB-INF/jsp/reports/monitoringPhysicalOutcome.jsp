@@ -243,7 +243,7 @@ function exportExcel(level, year, monthdtl){
       <th colspan="3" style="text-align:center" >Farmers benefitted (in no.)</th>
       <th colspan="3" style="text-align:center" >Additional Area brought under Protective irrigation (in ha.)</th>
       <th colspan="3" style="text-align:center" >Employment Generated (in mandays)</th>
-      <th rowspan="2" style="text-align:center; vertical-align: middle;">Average Total</th>
+      <th rowspan="2" style="text-align:center; vertical-align: middle;">Average Total(Sum of Achievement Percentages / Number of Indicators)</th>
      </tr>
 		
 		<tr>
