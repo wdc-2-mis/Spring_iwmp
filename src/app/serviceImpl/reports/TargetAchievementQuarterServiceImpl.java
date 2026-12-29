@@ -107,6 +107,13 @@ public class TargetAchievementQuarterServiceImpl implements TargetAchievementQua
 		return dao.getPhysicalOutcome(stcode, level, finCode, month);
 	}
 
+	@Override
+	public List<PrayasAchievementBean> getPhysicalOutcomeProject(Integer stcode, Integer distcd, Integer finCode,
+			Integer month) {
+		// TODO Auto-generated method stub
+		return dao.getPhysicalOutcomeProject(stcode, distcd, finCode, month);
+	}
+
 
 
 	

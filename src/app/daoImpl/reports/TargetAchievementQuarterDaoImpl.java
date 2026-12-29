@@ -158,6 +158,8 @@ public class TargetAchievementQuarterDaoImpl implements TargetAchievementQuarter
 	@Value("${getPhysicalOutcomeProj}") 
 	String getPhysicalOutcomeProj;
 	
+	@Value("${getPhysicalOutcomeProject}") 
+	String getPhysicalOutcomeProject;
 	
 	@Override
 	public List<IwmpMFinYear> getFinancialYearonward21() {
@@ -992,6 +994,37 @@ return result;
 				    hql=getPhysicalOutcomeProj;
 				query = session.createSQLQuery(hql);
 				query.setInteger("stcode", stcode);
+				query.setInteger("finCode", finCode);
+				query.setInteger("month", month);
+		        query.setResultTransformer(Transformers.aliasToBean(PrayasAchievementBean.class));
+		        result = query.list();
+		} 
+		catch (HibernateException e) 
+		{
+			System.err.print("Hibernate error");
+			e.printStackTrace();
+		} 
+		finally {
+			session.getTransaction().commit();
+			
+		}
+		return result;
+	}
+
+	@Override
+	public List<PrayasAchievementBean> getPhysicalOutcomeProject(Integer stcode, Integer distcd, Integer finCode,
+			Integer month) {
+		List<PrayasAchievementBean> result=new ArrayList<PrayasAchievementBean>();
+		Session session = sessionFactory.openSession();
+		try {
+				String hql=null;
+				SQLQuery query = null;
+				@SuppressWarnings("unused")
+				Transaction tx = session.beginTransaction(); 
+			    hql=getPhysicalOutcomeProject;
+				query = session.createSQLQuery(hql);
+				query.setInteger("stcode", stcode);
+				query.setInteger("distcd", distcd);
 				query.setInteger("finCode", finCode);
 				query.setInteger("month", month);
 		        query.setResultTransformer(Transformers.aliasToBean(PrayasAchievementBean.class));

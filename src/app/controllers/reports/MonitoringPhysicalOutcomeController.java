@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -31,6 +32,7 @@ import app.bean.PrayasAchievementBean;
 import app.common.CommonFunctions;
 import app.model.IwmpMMonth;
 import app.service.StateMasterService;
+import app.service.UserService;
 import app.service.master.OutcomeMasterServices;
 import app.service.reports.TargetAchievementQuarterService;
 
@@ -46,6 +48,11 @@ public class MonitoringPhysicalOutcomeController {
 	
 	@Autowired
 	StateMasterService stateMasterService;
+	
+	private Map<String, String> districtList;
+	
+	@Autowired(required = true)
+	public UserService userService;
 	
 	@RequestMapping(value="/getPhysicalOutcome", method = RequestMethod.GET)
 	public ModelAndView getPhysicalOutcome(HttpServletRequest request, HttpServletResponse response)
@@ -522,5 +529,246 @@ public class MonitoringPhysicalOutcomeController {
 	
 	return null;
 }
+	
+	
+	@RequestMapping(value="/getPhysicalOutcomeProject", method = RequestMethod.GET)
+	public ModelAndView getPhysicalOutcomeProject(HttpServletRequest request, HttpServletResponse response)
+	{
+		String stcode= request.getParameter("states");
+		String district= request.getParameter("district");
+		String year= request.getParameter("year");
+		String monthdtl = request.getParameter("monthdtl");
+		String level =request.getParameter("option");
+		List<IwmpMMonth> month = null;
+		ModelAndView mav = new ModelAndView();
+		mav = new ModelAndView("reports/monitoringPhysicalOutcomeProject");
+		
+		mav.addObject("stateList",stateMasterService.getAllState());
+		mav.addObject("financialYear", ser.getYearonward22());
+		
+		if(stcode!=null && !stcode.equals("") && Integer.parseInt(stcode)>0) 
+		{
+			districtList = userService.getDistrictList(Integer.parseInt(stcode));
+			mav.addObject("districtList", districtList);
+		}
+		
+		if(year!=null && !year.equals("") && !year.equals("0")) {
+			month = outcomeserv.getAllMonths();
+			mav.addObject("months", month);
+		}
+		mav.addObject("stcode", stcode);
+		mav.addObject("distcode", district);
+		mav.addObject("year", year);
+		mav.addObject("monthdtl", monthdtl);
+		mav.addObject("level", level);
+		return mav;
+	}
+	
+	@RequestMapping(value="/getPhysicalOutcomeProject", method = RequestMethod.POST)
+	public ModelAndView getPhysicalOutcomeProjectPost(HttpServletRequest request, HttpServletResponse response)
+	{
+	
+		ModelAndView mav = new ModelAndView();
+		
+		Integer stcode= Integer.parseInt(request.getParameter("states"));
+		Integer district= Integer.parseInt(request.getParameter("district"));
+		Integer finCode = Integer.parseInt(request.getParameter("year"));
+		Integer month = Integer.parseInt(request.getParameter("monthdtl"));
+		
+		String stName= request.getParameter("stName");
+		String distName= request.getParameter("distName");
+		String finName= request.getParameter("finName");
+		String monthname=request.getParameter("month");
+		
+		String data[] = null;
+		int i=1;
+		String levels =null;
+		List<String[]> dataList = new ArrayList<String[]>();
+		ArrayList dataListNetTotal = new ArrayList();
+		List<PrayasAchievementBean> list=new  ArrayList<PrayasAchievementBean>();
+		mav = new ModelAndView("reports/monitoringPhysicalOutcomeProject");
+		String[] dataArrNetTotalStr = null;
+		Integer[] dataArrNetTotal = null;
+		
+	//	BigDecimal [] dataArrNetTotalBD = {BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,BigDecimal.ZERO, BigDecimal.ZERO,BigDecimal.ZERO,
+	//			BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,BigDecimal.ZERO, BigDecimal.ZERO,BigDecimal.ZERO,
+	//			BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,BigDecimal.ZERO, BigDecimal.ZERO,BigDecimal.ZERO,BigDecimal.ZERO};
+		
+		list=ser.getPhysicalOutcomeProject(stcode, district, finCode, month);
+		
+		dataArrNetTotalStr = new String[] { "", "", "", "", "", "", ""};
+		if(list != null) 
+		{
+			for(PrayasAchievementBean bean : list) 
+			{
+				  data = new String[27]; 
+				  if(bean.getSt_name()!=null) {
+						
+						data[0] = String.valueOf(i); // serial no
+					  	data[1] = bean.getProj_id().toString();
+						data[2] = bean.getSt_name();
+						data[3] = bean.getDist_name();
+						data[4] = bean.getProj_name();
+						
+						// degraded_rainfed
+						if(bean.getDegraded_rainfed_target()==null)
+							data[5]="0.00";
+						else
+							data[5]=bean.getDegraded_rainfed_target().toString();
+						if(bean.getDegraded_rainfed_achie()==null)
+							data[6]="0.00";
+						else
+							data[6]=bean.getDegraded_rainfed_achie().toString();
+						if(bean.getDegradedper()==null)
+							data[7]="0.00";
+						else
+							data[7]=bean.getDegradedper().toString();
+						
+						// soilmoisture
+						if(bean.getSoilmoisture_target()==null)
+							data[8]="0.00";
+						else
+							data[8]=bean.getSoilmoisture_target().toString();
+						if(bean.getSoilmoisture_achie()==null)
+							data[9]="0.00";
+						else
+							data[9]=bean.getSoilmoisture_achie().toString();
+						if(bean.getSoilmoisture_per()==null)
+							data[10]="0.00";
+						else
+							data[10]=bean.getSoilmoisture_per().toString();
+						
+						// afforestation_horticulture
+						if(bean.getAfforestation_horticulture_target()==null)
+							data[11]="0.00";
+						else
+							data[11]=bean.getAfforestation_horticulture_target().toString();
+						if(bean.getAfforestation_horticulture_achie()==null)
+							data[12]="0.00";
+						else
+							data[12]=bean.getAfforestation_horticulture_achie().toString();
+						if(bean.getAfforestation_horticulture_per()==null)
+							data[13]="0.00";
+						else
+							data[13]=bean.getAfforestation_horticulture_per().toString();
+						
+						// water_harvest
+						if(bean.getWater_harvest_target()==null)
+							data[14]="0";
+						else
+							data[14]=bean.getWater_harvest_target().toString();
+						if(bean.getWater_harvest_achie()==null)
+							data[15]="0";
+						else
+							data[15]=bean.getWater_harvest_achie().toString();
+						if(bean.getWater_harvest_per()==null)
+							data[16]="0";
+						else
+							data[16]=bean.getWater_harvest_per().toString();
+						
+						// farmer_benefitte
+						if(bean.getFarmer_benefitte_target()==null)
+							data[17]="0";
+						else
+							data[17]=bean.getFarmer_benefitte_target().toString();
+						if(bean.getFarmer_benefitte_achie()==null)
+							data[18]="0";
+						else
+							data[18]=bean.getFarmer_benefitte_achie().toString();
+						if(bean.getFarmer_benefitte_per()==null)
+							data[19]="0";
+						else
+							data[19]=bean.getFarmer_benefitte_per().toString();
+						
+						// protective_irrigation
+						if(bean.getProtective_irrigation_target()==null)
+							data[20]="0.00";
+						else
+							data[20]=bean.getProtective_irrigation_target().toString();
+						if(bean.getProtective_irrigation_achie()==null)
+							data[21]="0.00";
+						else
+							data[21]=bean.getProtective_irrigation_achie().toString();
+						if(bean.getProtective_irrigation_per()==null)
+							data[22]="0.00";
+						else
+							data[22]=bean.getProtective_irrigation_per().toString();
+						
+						// mandays_generated
+						if(bean.getMandays_generated_target()==null)
+							data[23]="0";
+						else
+							data[23]=bean.getMandays_generated_target().toString();
+						if(bean.getMandays_generated_achie()==null)
+							data[24]="0";
+						else
+							data[24]=bean.getMandays_generated_achie().toString();
+						if(bean.getMandays_generated_per()==null)
+							data[25]="0";
+						else
+							data[25]=bean.getMandays_generated_per().toString();
+						
+						// Avg Total
+						if(bean.getTotal_per()==null)
+							data[26]="0";
+						else
+							data[26]=bean.getTotal_per().toString();
+						
+						
+						
+						
+						
+						
+						i++;
+						
+					//	dataArrNetTotalBD[0] = dataArrNetTotalBD[0].add(BigDecimal.valueOf(Double.valueOf(data[9])));
+					//	dataArrNetTotalBD[1] = dataArrNetTotalBD[1].add(BigDecimal.valueOf(Double.valueOf(data[3])));
+					//	dataArrNetTotalBD[2] = dataArrNetTotalBD[2].add(BigDecimal.valueOf(Double.valueOf(data[4])));
+					//	dataArrNetTotalBD[3] = dataArrNetTotalBD[3].add(BigDecimal.valueOf(Double.valueOf(data[5])));
+					//	dataArrNetTotalBD[4] = dataArrNetTotalBD[4].add(BigDecimal.valueOf(Double.valueOf(data[8])));
+					//	dataArrNetTotalBD[5] = dataArrNetTotalBD[5].add(BigDecimal.valueOf(Double.valueOf(data[6])));
+					//	dataArrNetTotalBD[6] = dataArrNetTotalBD[6].add(BigDecimal.valueOf(Double.valueOf(data[7])));
+						
+				  }
+				  dataList.add(data);	
+			}
+			dataListNetTotal = new ArrayList();
+		//	dataArrNetTotalStr[0] = dataArrNetTotalBD[0].toString();
+		//	dataArrNetTotalStr[1] = dataArrNetTotalBD[1].toString();
+		//	dataArrNetTotalStr[2] = dataArrNetTotalBD[2].toString();
+		//	dataArrNetTotalStr[3] = dataArrNetTotalBD[3].toString();
+		//	dataArrNetTotalStr[4] = dataArrNetTotalBD[4].toString();
+		//	dataArrNetTotalStr[5] = dataArrNetTotalBD[5].toString();
+		//	dataArrNetTotalStr[6] = dataArrNetTotalBD[6].toString();
+		//	dataListNetTotal.add(dataArrNetTotalStr);
+			mav.addObject("dataListNetTotal", dataListNetTotal);
+		}
+		if( stcode>0) 
+		{
+			districtList = userService.getDistrictList(stcode);
+			mav.addObject("districtList", districtList);
+		}
+		
+		
+		mav.addObject("dataList", dataList);
+		mav.addObject("dataListsize", dataList.size());
+		mav.addObject("stateList",stateMasterService.getAllState());
+		mav.addObject("months", outcomeserv.getAllMonths());
+		mav.addObject("financialYear", ser.getYearonward22());
+		
+		mav.addObject("stcode", stcode);
+		mav.addObject("distcode", district);
+		mav.addObject("monthdtl", month);
+		mav.addObject("year", finCode);
+		
+		mav.addObject("stName", stName);
+		mav.addObject("distName", distName);
+		mav.addObject("finName", finName);
+		mav.addObject("monthname", monthname);
+		mav.addObject("levels", levels);
+		
+		return mav;
+	}
+	
 
 }
